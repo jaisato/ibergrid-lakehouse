@@ -36,6 +36,7 @@ transform = [
 ]
 # Soda Core v4 + DuckDB adapter (ADR 0008): declarative YAML quality gates on WAP audit branches.
 # Included in orchestration (and dev), keeping the lean app image free of Soda/dbt/Dagster.
+# soda-duckdb 4.30+ requires duckdb<2; duckdb==2.0.1 keeps 4.29.0 as the latest compatible pair.
 quality = [
   "soda-core==4.29.0",
   "soda-duckdb==4.29.0",
@@ -45,10 +46,10 @@ quality = [
 orchestration = [
   { include-group = "transform" },
   { include-group = "quality" },
-  "dagster==1.13.31",
-  "dagster-graphql==1.13.31",
-  "dagster-postgres==0.29.31",
-  "dagster-webserver==1.13.31",
+  "dagster==1.13.35",
+  "dagster-graphql==1.13.35",
+  "dagster-postgres==0.29.35",
+  "dagster-webserver==1.13.35",
 ]
 # Polars (ADR 0009): multi-engine benchmark suite comparing DuckDB 2.0 and Polars 2.1 over
 # unpartitioned Parquet, partitioned Iceberg and compacted Iceberg. Kept out of runtime images.

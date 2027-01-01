@@ -1,7 +1,10 @@
-# One monthly multi-ecosystem group: Python packages (uv), GitHub Actions and the container images
-# (Dockerfile and compose files, pinned by tag and digest) arrive together in a single PR, which
-# keeps CI runs, and Actions minutes, to one per month. The 7-day cooldown skips releases that are
-# only days old.
+# Monthly cadence: Python packages (uv), GitHub Actions and the container images
+# (Dockerfile and compose files, pinned by tag and digest). uv uses its own
+# monthly schedule so dagster* and soda* can share Dependabot groups: those
+# keys are not valid on a multi-ecosystem-group entry, and the exact pins
+# cannot resolve unless the matching packages bump together. GitHub Actions
+# and the images still arrive in one multi-ecosystem PR. The 7-day cooldown
+# skips releases that are only days old.
 version: 2
 
 multi-ecosystem-groups:
@@ -15,10 +18,31 @@ multi-ecosystem-groups:
 updates:
   - package-ecosystem: uv
     directory: /
-    multi-ecosystem-group: monthly
-    patterns: ["*"]
+    schedule:
+      interval: monthly
     cooldown:
       default-days: 7
+    commit-message:
+      prefix: build
+      include: scope
+    # dagster-* pin exact matching versions (dagster-postgres uses 0.29.x for 1.13.x).
+    # soda-core and soda-duckdb pin the same release; soda-duckdb requires soda-core== that version.
+    groups:
+      dagster:
+        patterns:
+          - "dagster*"
+      soda:
+        patterns:
+          - "soda*"
+      python:
+        patterns:
+          - "*"
+    ignore:
+      # soda-duckdb >=4.30.0 requires duckdb<2, which conflicts with duckdb==2.0.1.
+      - dependency-name: "soda-core"
+        versions: [">=4.30.0"]
+      - dependency-name: "soda-duckdb"
+        versions: [">=4.30.0"]
 
   - package-ecosystem: github-actions
     directory: /
